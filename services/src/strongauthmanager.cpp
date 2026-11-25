@@ -153,6 +153,7 @@ void StrongAuthManger::RegistAuthEventListener()
     authTypeList.emplace_back(AuthType::PIN);
     authTypeList.emplace_back(AuthType::FACE);
     authTypeList.emplace_back(AuthType::FINGERPRINT);
+    authTypeList.emplace_back(AuthType::ENTERPRISE_ACCOUNT);
 
     std::shared_ptr<UserIam::UserAuth::AuthSuccessEventListener> tmpListener;
     {
@@ -176,7 +177,7 @@ void StrongAuthManger::AuthEventListenerService::OnNotifyAuthSuccessEvent(int32_
     }
     SCLOCK_HILOGI("OnNotifyAuthSuccessEvent: %{public}d, %{public}d, %{public}s, isWidgetAuth: %{public}d", userId,
         static_cast<int32_t>(authType), eventInfo.callerName.c_str(), eventInfo.isWidgetAuth);
-    if (authType == AuthType::PIN && !eventInfo.isWidgetAuth) {
+    if ((authType == AuthType::PIN || authType == AuthType::ENTERPRISE_ACCOUNT) && !eventInfo.isWidgetAuth) {
         StrongAuthManger::GetInstance()->SetStrongAuthStat(userId, static_cast<int32_t>(StrongAuthReasonFlags::NONE));
         int64_t triggerPeriod = StrongAuthManger::GetInstance()->GetStrongAuthTriggerPeriod(userId);
         StrongAuthManger::GetInstance()->ResetStrongAuthTimer(userId, triggerPeriod);
