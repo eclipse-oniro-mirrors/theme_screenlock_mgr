@@ -1328,11 +1328,6 @@ int32_t ScreenLockSystemAbility::SetUnlockPolicy(int32_t userId, int32_t policy)
         SCLOCK_HILOGE("preferencesUtil is nullptr!");
         return E_SCREENLOCK_NULLPTR;
     }
-    if (policy < static_cast<int32_t>(UnlockPolicy::UNLOCK_POLICY_DEFAULT)
-        || policy > static_cast<int32_t>(UnlockPolicy::UNLOCK_POLICY_EXTENDED_AUTH_OR_SYSTEM)) {
-        SCLOCK_HILOGE("SetUnlockPolicy invalid policy=%{public}d", policy);
-        return E_SCREENLOCK_PARAMETERS_INVALID;
-    }
     std::unique_lock<std::mutex> lock(authStateMutex_);
     auto iter = authStateInfo.find(userId);
     if (iter != authStateInfo.end()) {
