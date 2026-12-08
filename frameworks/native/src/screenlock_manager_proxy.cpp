@@ -130,6 +130,31 @@ bool ScreenLockManagerProxy::GetSecure()
     return secure;
 }
 
+int32_t ScreenLockManagerProxy::GetSecure(int32_t userId, bool &isSecure)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    data.WriteInterfaceToken(GetDescriptor());
+    data.WriteInt32(userId);
+    int32_t ret = Remote()->SendRequest(
+        static_cast<uint32_t>(ScreenLockServerIpcInterfaceCode::GET_SECURE), data, reply, option);
+    if (ret != ERR_NONE) {
+        SCLOCK_HILOGE("ScreenLockManagerProxy GetSecure, ret = %{public}d", ret);
+        return E_SCREENLOCK_SENDREQUEST_FAILED;
+    }
+    int32_t retCode = E_SCREENLOCK_OK;
+    if (!reply.ReadInt32(retCode)) {
+        SCLOCK_HILOGE("GetSecure read retCode failed");
+        return E_SCREENLOCK_READ_PARCEL_ERROR;
+    }
+    if (!reply.ReadBool(isSecure)) {
+        SCLOCK_HILOGE("GetSecure read isSecure failed");
+        return E_SCREENLOCK_READ_PARCEL_ERROR;
+    }
+    return retCode;
+}
+
 int32_t ScreenLockManagerProxy::UnlockInner(
     MessageParcel &reply, int32_t command, const sptr<ScreenLockCallbackInterface> &listener)
 {

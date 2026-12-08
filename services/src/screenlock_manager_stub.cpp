@@ -77,6 +77,8 @@ void ScreenLockManagerStub::InitHandleMap()
         &ScreenLockManagerStub::OnSetUnlockPolicy;
     handleFuncMap[static_cast<uint32_t>(ScreenLockServerIpcInterfaceCode::GET_UNLOCK_POLICY)] =
         &ScreenLockManagerStub::OnGetUnlockPolicy;
+    handleFuncMap[static_cast<uint32_t>(ScreenLockServerIpcInterfaceCode::GET_SECURE)] =
+        &ScreenLockManagerStub::OnGetSecureWithUserId;
 #ifdef SUPPORT_WEAR_PAYMENT_APP
     handleFuncMap[static_cast<uint32_t>(ScreenLockServerIpcInterfaceCode::IS_LOCKED_WATCH)] =
         &ScreenLockManagerStub::OnIsLockedWatch;
@@ -131,6 +133,22 @@ int32_t ScreenLockManagerStub::OnGetSecure(MessageParcel &data, MessageParcel &r
     bool result = GetSecure();
     reply.WriteBool(result);
     SCLOCK_HILOGD("GetSecure result = %{public}d", result);
+    return ERR_NONE;
+}
+
+int32_t ScreenLockManagerStub::OnGetSecureWithUserId(MessageParcel &data, MessageParcel &reply)
+{
+    int32_t userId = 0;
+    bool isSecure = false;
+    if (!data.ReadInt32(userId)) {
+        SCLOCK_HILOGE("Read userId failed");
+        reply.WriteInt32(E_SCREENLOCK_READ_PARCEL_ERROR);
+        reply.WriteBool(isSecure);
+        return ERR_INVALID_DATA;
+    }
+    int32_t retCode = GetSecure(userId, isSecure);
+    reply.WriteInt32(retCode);
+    reply.WriteBool(isSecure);
     return ERR_NONE;
 }
 

@@ -60,6 +60,7 @@ public:
     int32_t IsLockedWatch(bool &isLocked) override;
     int32_t UnlockWatch(const sptr<ScreenLockCallbackInterface> &listener) override;
 #endif // SUPPORT_WEAR_PAYMENT_APP
+    int32_t GetSecure(int32_t userId, bool &isSecure) override;
 private:
     int32_t UnlockInner(MessageParcel &reply, int32_t command, const sptr<ScreenLockCallbackInterface> &listener);
     int32_t IsScreenLockedInner(MessageParcel &reply, uint32_t command);

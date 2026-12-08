@@ -46,8 +46,9 @@ enum class ScreenLockServerIpcInterfaceCode {
     GET_UNLOCK_POLICY,
 #ifdef SUPPORT_WEAR_PAYMENT_APP
     IS_LOCKED_WATCH,
-    UNLOCK_WATCH
+    UNLOCK_WATCH,
 #endif // SUPPORT_WEAR_PAYMENT_APP
+    GET_SECURE
 };
 } // namespace ScreenLock
 } // namespace OHOS

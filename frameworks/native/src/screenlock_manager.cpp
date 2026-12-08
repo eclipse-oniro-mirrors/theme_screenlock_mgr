@@ -93,6 +93,17 @@ bool ScreenLockManager::GetSecure()
     return proxy->GetSecure();
 }
 
+int32_t ScreenLockManager::GetSecure(int32_t userId, bool &isSecure)
+{
+    auto proxy = GetProxy();
+    if (proxy == nullptr) {
+        SCLOCK_HILOGE("ScreenLockManager::GetSecure quit because redoing GetProxy failed.");
+        return E_SCREENLOCK_NULLPTR;
+    }
+    int32_t status = proxy->GetSecure(userId, isSecure);
+    return status;
+}
+
 int32_t ScreenLockManager::Unlock(Action action, const sptr<ScreenLockCallbackInterface> &listener)
 {
     auto proxy = GetProxy();

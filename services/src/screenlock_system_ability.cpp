@@ -683,6 +683,29 @@ int32_t ScreenLockSystemAbility::IsLockedWithUserId(int32_t userId, bool &isLock
     }
 }
 
+int32_t ScreenLockSystemAbility::GetSecureInner(int32_t userId, bool &isSecure, bool needIamErrorCode)
+{
+    isSecure = false;
+#ifdef SUPPORT_WEAR_PAYMENT_APP
+    if (WatchAppLockManager::GetInstance().IsPaymentApp()) {
+        isSecure = WatchAppLockManager::GetInstance().isSecureMode();
+        return E_SCREENLOCK_OK;
+    }
+#endif // SUPPORT_WEAR_PAYMENT_APP
+    std::vector<UserIam::UserAuth::CredentialInfo> credInfo;
+    int32_t result = UserIdmClient::GetInstance().GetCredentialInfoSync(userId, AuthType::PIN, credInfo);
+    SCLOCK_HILOGD("GetCredentialInfo AuthType::PIN result = %{public}d", result);
+    if (result == UserIam::UserAuth::ResultCode::SUCCESS) {
+        isSecure = credInfo.size() > 0;
+        return E_SCREENLOCK_OK;
+    }
+    if (result == UserIam::UserAuth::ResultCode::NOT_ENROLLED) {
+        return E_SCREENLOCK_OK;
+    }
+    SCLOCK_HILOGE("GetSecure failed, result = %{public}d", result);
+    return needIamErrorCode ? E_SCREENLOCK_GET_SECURE_FAILED : E_SCREENLOCK_OK;
+}
+
 bool ScreenLockSystemAbility::GetSecure()
 {
     {
@@ -700,18 +723,24 @@ bool ScreenLockSystemAbility::GetSecure()
         AccountSA::OsAccountManager::GetForegroundOsAccountLocalId(userId);
     }
     SCLOCK_HILOGD("userId=%{public}d", userId);
-#ifdef SUPPORT_WEAR_PAYMENT_APP
-    if (WatchAppLockManager::GetInstance().IsPaymentApp()) {
-        return WatchAppLockManager::GetInstance().isSecureMode();
+    bool isSecure = false;
+    GetSecureInner(userId, isSecure, false);
+    return isSecure;
+}
+
+int32_t ScreenLockSystemAbility::GetSecure(int32_t userId, bool &isSecure)
+{
+    if (CheckSystemPermission()) {
+        SCLOCK_HILOGE("Calling app is not system app");
+        return E_SCREENLOCK_NOT_SYSTEM_APP;
     }
-#endif // SUPPORT_WEAR_PAYMENT_APP
-    std::vector<UserIam::UserAuth::CredentialInfo> credInfo;
-    int32_t result = UserIdmClient::GetInstance().GetCredentialInfoSync(userId, AuthType::PIN, credInfo);
-    SCLOCK_HILOGI("GetCredentialInfo AuthType::PIN result = %{public}d", result);
-    if (result == UserIam::UserAuth::ResultCode::SUCCESS && credInfo.size() > 0) {
-        return true;
+    {
+        std::lock_guard<std::mutex> runningStateLock(runningStateMutex_);
+        if (state_ != ServiceRunningState::STATE_RUNNING) {
+            SCLOCK_HILOGI("ScreenLockSystemAbility GetSecure restart.");
+        }
     }
-    return false;
+    return GetSecureInner(userId, isSecure, true);
 }
 
 int32_t ScreenLockSystemAbility::OnSystemEvent(const sptr<ScreenLockSystemAbilityInterface> &listener)
