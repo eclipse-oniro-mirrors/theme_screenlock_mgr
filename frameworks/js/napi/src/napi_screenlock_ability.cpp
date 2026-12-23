@@ -841,7 +841,7 @@ napi_value NAPI_IsDeviceLocked(napi_env env, napi_callback_info info)
         ThrowError(env, errInfo.errorCode_, errInfo.message_);
         return result;
     }
-    SCLOCK_HILOGI("NAPI_IsDeviceLocked [isDeviceLoced]=%{public}d", isDeviceLoced);
+    SCLOCK_HILOGD("NAPI_IsDeviceLocked [isDeviceLoced]=%{public}d", isDeviceLoced);
     napi_get_boolean(env, isDeviceLoced, &result);
     return result;
 }
