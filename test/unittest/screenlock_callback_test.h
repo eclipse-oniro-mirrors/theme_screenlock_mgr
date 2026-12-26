@@ -46,6 +46,7 @@ public:
     virtual int32_t IsLocked(bool &isLocked);
     virtual bool IsScreenLocked();
     virtual bool GetSecure();
+    virtual int32_t GetSecure(int32_t userId, bool &isSecure);
     virtual int32_t Unlock(const sptr<ScreenLockCallbackInterface> &listener);
     virtual int32_t UnlockScreen(const sptr<ScreenLockCallbackInterface> &listener);
     virtual int32_t Lock(const sptr<ScreenLockCallbackInterface> &listener);

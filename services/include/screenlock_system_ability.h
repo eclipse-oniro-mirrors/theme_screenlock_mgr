@@ -143,6 +143,7 @@ public:
     bool IsScreenLocked() override;
     int32_t IsLockedWithUserId(int32_t userId, bool &isLocked) override;
     bool GetSecure() override;
+    int32_t GetSecure(int32_t userId, bool &isSecure) override;
     int32_t Unlock(const sptr<ScreenLockCallbackInterface> &listener) override;
     int32_t UnlockScreen(const sptr<ScreenLockCallbackInterface> &listener) override;
     int32_t Lock(const sptr<ScreenLockCallbackInterface> &listener) override;
@@ -242,6 +243,7 @@ private:
     void SubscribeUserIamReady();
     void RemoveSubscribeUserIamReady();
     bool CheckSystemPermission();
+    int32_t GetSecureInner(int32_t userId, bool &isSecure, bool needIamErrorCode);
     void AppendPrintOtherInfo(std::string &output);
     void printCallerPid(std::string invokeName);
     static sptr<ScreenLockSystemAbility> getScreenLockSystemAbility();

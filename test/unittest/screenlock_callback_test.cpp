@@ -76,6 +76,12 @@ bool ScreenLockManagerStubTest::GetSecure()
     return false;
 }
 
+int32_t ScreenLockManagerStubTest::GetSecure(int32_t userId, bool &isSecure)
+{
+    isSecure = false;
+    return E_SCREENLOCK_OK;
+}
+
 int32_t ScreenLockManagerStubTest::Unlock(const sptr<ScreenLockCallbackInterface> &listener)
 {
     return 0;

@@ -38,6 +38,7 @@ private:
     int32_t OnIsLocked(MessageParcel &data, MessageParcel &reply);
     int32_t OnIsScreenLocked(MessageParcel &data, MessageParcel &reply);
     int32_t OnGetSecure(MessageParcel &data, MessageParcel &reply);
+    int32_t OnGetSecureWithUserId(MessageParcel &data, MessageParcel &reply);
     int32_t OnUnlock(MessageParcel &data, MessageParcel &reply);
     int32_t OnUnlockScreen(MessageParcel &data, MessageParcel &reply);
     int32_t OnLock(MessageParcel &data, MessageParcel &reply);

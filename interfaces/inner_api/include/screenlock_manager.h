@@ -75,6 +75,14 @@ public:
     SCREENLOCK_API int32_t IsLockedWatch(bool &isLocked);
     SCREENLOCK_API int32_t UnlockWatch(const sptr<ScreenLockCallbackInterface> &listener);
 #endif // SUPPORT_WEAR_PAYMENT_APP
+    /**
+     * Check whether the specified user has a password (PIN credential).
+     *
+     * @param userId Indicates the user ID.
+     * @param isSecure Indicates whether the user has a password.
+     * @return Returns E_SCREENLOCK_OK if success; otherwise a screenlock error code.
+     */
+    SCREENLOCK_API int32_t GetSecure(int32_t userId, bool &isSecure);
 private:
     class ScreenLockSaDeathRecipient : public IRemoteObject::DeathRecipient {
     public:

@@ -56,6 +56,7 @@ public:
     virtual int32_t IsLockedWatch(bool &isLocked) = 0;
     virtual int32_t UnlockWatch(const sptr<ScreenLockCallbackInterface> &listener) = 0;
 #endif // SUPPORT_WEAR_PAYMENT_APP
+    virtual int32_t GetSecure(int32_t userId, bool &isSecure) = 0;
 };
 } // namespace ScreenLock
 } // namespace OHOS
